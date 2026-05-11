@@ -1,15 +1,27 @@
-// Landing page. Replace this with whatever the app should do.
-// Reachable at:  /                 (via vercel.json rewrite)
-//                /page/index/f/main
-//
-// Edit freely — this is your code.
+// ERP dashboard. KPI cards + recent-orders tables.
+// Reachable at:  /  (via vercel.json rewrite)  and  /page/index/f/main
 
 inherits 'base'
 
 function main()
-    set('appName',   'casemaster-vibe')
-    set('runtime',   'cms-vercel')
-    set('noteCount', bo.count('demo/note'))
+    set('productCount',       bo.count('erp/product'))
+    set('customerCount',      bo.count('erp/customer'))
+    set('supplierCount',      bo.count('erp/supplier'))
+    set('openSales',          bo.count('erp/sales_order',    'status="OPEN"'))
+    set('openPurchases',      bo.count('erp/purchase_order', 'status="OPEN"'))
+
+    set('recentSales',
+        iterator.ofEntity(
+            entities: < <@iterator/entity name: 'o', entity: 'erp/sales_order', orderBy: '-id'> >,
+            rows: 10
+        )
+    )
+    set('recentPurchases',
+        iterator.ofEntity(
+            entities: < <@iterator/entity name: 'o', entity: 'erp/purchase_order', orderBy: '-id'> >,
+            rows: 10
+        )
+    )
 
     page.render(page.get('./view'))
 end-function
@@ -17,27 +29,70 @@ end-function
 protected resource view
     <@page/container
         content: <@page/content
-            title: <@page/title label: 'casemaster-vibe'>,
-            intro: <@page/html resolveTemplate(`
-                <p class="lead">
-                    A vibecoded CaseMaster app. Edit
-                    <code>app/page/index.cms</code> to make this your own.
-                </p>
-                <p>Runtime: <code>{{[runtime]}}</code> &middot;
-                   Notes in database: <code>{{[noteCount]}}</code></p>
+            title: <@page/title label: 'ERP dashboard'>,
+            kpis:  <@page/html resolveTemplate(`
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="text-muted">Products</h6>
+                                <h2>{{[productCount]}}</h2>
+                                <a href="/maintenance/erp/product">Manage</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="text-muted">Customers</h6>
+                                <h2>{{[customerCount]}}</h2>
+                                <a href="/maintenance/erp/customer">Manage</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="text-muted">Suppliers</h6>
+                                <h2>{{[supplierCount]}}</h2>
+                                <a href="/maintenance/erp/supplier">Manage</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="text-muted">Open orders</h6>
+                                <p class="mb-1"><strong>{{[openSales]}}</strong> sales</p>
+                                <p class="mb-1"><strong>{{[openPurchases]}}</strong> purchase</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             `)>,
-            workflow: <@page/html `
-                <h3 class="mt-4">How to vibecode this</h3>
-                <ol>
-                    <li>Open this repo in Claude Code.</li>
-                    <li>Tell Claude what you want the app to do.</li>
-                    <li>Iterate. Claude reads <code>CLAUDE.md</code> on every session.</li>
-                </ol>
-                <h3 class="mt-4">What's next</h3>
-                <ul>
-                    <li><a href="/maintenance/demo/note">Auto-CRUD for the demo Note BO</a> — proves the runtime is wired up end-to-end.</li>
-                    <li><a href="/api?diag=1">/api?diag=1</a> — runtime health JSON.</li>
-                </ul>
+            salesHeader:  <@page/title label: 'Recent sales orders'>,
+            salesTable:   <@page/data/table iterator: [recentSales], group: 'list'>,
+            salesActions: <@page/html `
+                <p>
+                    <a class="btn btn-primary" href="/maintenance/erp/sales_order">All sales orders</a>
+                    <a class="btn btn-secondary" href="/maintenance/erp/sales_order_line">Sales order lines</a>
+                </p>
+            `>,
+            purHeader:    <@page/title label: 'Recent purchase orders'>,
+            purTable:     <@page/data/table iterator: [recentPurchases], group: 'list'>,
+            purActions:   <@page/html `
+                <p>
+                    <a class="btn btn-primary" href="/maintenance/erp/purchase_order">All purchase orders</a>
+                    <a class="btn btn-secondary" href="/maintenance/erp/purchase_order_line">Purchase order lines</a>
+                </p>
+            `>,
+            diag:         <@page/html `
+                <hr/>
+                <p class="text-muted small">
+                    Runtime: <code>cms-vercel</code>.
+                    Health: <a href="/api?diag=1">/api?diag=1</a>.
+                    See <code>migrations/001_init.sql</code> if tables are missing.
+                </p>
             `>
         >
     >

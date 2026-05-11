@@ -8,14 +8,14 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev":          "node node_modules/cms-vercel/bin/dev.mjs",
+    "dev":          "cms-vercel-dev",
     "build":        "tsc --noEmit",
-    "validate":     "node node_modules/cms-vercel/bin/build.mjs --app ./app",
+    "validate":     "cms-vercel-build --app ./app",
     "deploy":       "vercel --prod",
     "deploy:preview": "vercel"
   },
   "dependencies": {
-    "cms-vercel": "github:LadFoxTom/Casemaster-Vercel",
+    "cms-vercel": "github:LogisticsE/Casemaster-Vercel#fixes-for-casemaster-test2",
     "pg": "^8.13.0"
   },
   "devDependencies": {

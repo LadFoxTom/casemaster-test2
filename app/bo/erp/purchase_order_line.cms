@@ -1,0 +1,26 @@
+// One product line inside a purchase order. Backs
+// /maintenance/erp/purchase_order_line.
+
+function main() return script.get('./main') end-function
+
+resource main
+    <@bo
+        label:      'Purchase order line',
+        table:      'purchase_order_line',
+        primaryKey: 'id',
+        attributes: <
+            id:                <@bo/attribute label: 'Id',         column: 'id',                dataType: dataType.Long,    optional: false(), locked: true()>,
+            purchase_order_id: <@bo/attribute label: 'Order',      column: 'purchase_order_id', dataType: dataType.Long,    optional: false(), foreignKey: 'erp/purchase_order'>,
+            product_id:        <@bo/attribute label: 'Product',    column: 'product_id',        dataType: dataType.Long,    optional: false(), foreignKey: 'erp/product'>,
+            quantity:          <@bo/attribute label: 'Quantity',   column: 'quantity',          dataType: dataType.Decimal, precision: 3, optional: false()>,
+            unit_price:        <@bo/attribute label: 'Unit price', column: 'unit_price',        dataType: dataType.Decimal, precision: 2, optional: false()>,
+            line_total:        <@bo/attribute label: 'Line total', column: 'line_total',        dataType: dataType.Decimal, precision: 2, optional: false()>
+        >,
+        attributeGroups: <
+            label:       < 'id' >,
+            list:        < 'purchase_order_id', 'product_id', 'quantity', 'unit_price', 'line_total' >,
+            description: < 'purchase_order_id', 'product_id', 'quantity', 'unit_price', 'line_total' >,
+            search:      < 'purchase_order_id', 'product_id' >
+        >
+    >
+end-resource

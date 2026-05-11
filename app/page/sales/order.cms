@@ -1,0 +1,74 @@
+// Sales order detail: header + lines for one order.
+// URL: /page/sales/order?id=<sales_order.id>
+
+inherits 'base'
+
+function main()
+    set('id', qs.getUntrusted('id'))
+    if isNull([id])
+        page.render(page.get('./missingId'))
+        exit-function
+    end-if
+
+    set('order', bo.quickLoad('erp/sales_order', lng([id]), group: '*'))
+    if isNull([order])
+        page.render(page.get('./notFound'))
+        exit-function
+    end-if
+
+    set('customerId',  bo.attr([order], 'customer_id'))
+    set('orderDate',   bo.attr([order], 'order_date'))
+    set('orderStatus', bo.attr([order], 'status'))
+    set('orderTotal',  bo.attr([order], 'total_amount'))
+    set('orderNotes',  _onError(bo.attr([order], 'notes'), ''))
+
+    set('whereLines', concat('sales_order_id=', [id]))
+    set('lines',
+        iterator.ofEntity(
+            entities: < <@iterator/entity name: 'l', entity: 'erp/sales_order_line',
+                          where: [whereLines],
+                          orderBy: 'id'> >,
+            rows: 200
+        )
+    )
+
+    page.render(page.get('./view'))
+end-function
+
+protected resource view
+    <@page/container content: <@page/content
+        title:  <@page/html resolveTemplate(`<h1>Sales order #{{[id]}}</h1>`)>,
+        header: <@page/html resolveTemplate(`
+            <dl class="row">
+                <dt class="col-sm-3">Customer</dt> <dd class="col-sm-9">#{{[customerId]}}</dd>
+                <dt class="col-sm-3">Date</dt>    <dd class="col-sm-9">{{[orderDate]}}</dd>
+                <dt class="col-sm-3">Status</dt>  <dd class="col-sm-9"><span class="badge badge-info">{{[orderStatus]}}</span></dd>
+                <dt class="col-sm-3">Total</dt>   <dd class="col-sm-9">{{[orderTotal]}}</dd>
+                <dt class="col-sm-3">Notes</dt>   <dd class="col-sm-9">{{[orderNotes]}}</dd>
+            </dl>
+        `)>,
+        linesHeader: <@page/title label: 'Lines'>,
+        linesTable:  <@page/data/table iterator: [lines], group: 'list'>,
+        actions:     <@page/html `
+            <p>
+                <a class="btn btn-secondary" href="/maintenance/erp/sales_order_line">Manage lines</a>
+                <a class="btn btn-secondary" href="/maintenance/erp/sales_order">Back to orders</a>
+                <a class="btn btn-link"      href="/">Dashboard</a>
+            </p>
+        `>
+    >>
+end-resource
+
+protected resource missingId
+    <@page/container content: <@page/content
+        title: <@page/title label: 'Missing order id'>,
+        body:  <@page/html `<p>Provide an <code>?id=</code> query string. Example: <a href="?id=1">?id=1</a>.</p>`>
+    >>
+end-resource
+
+protected resource notFound
+    <@page/container content: <@page/content
+        title: <@page/title label: 'Order not found'>,
+        body:  <@page/html `<p>No sales order matches that id.</p>`>
+    >>
+end-resource

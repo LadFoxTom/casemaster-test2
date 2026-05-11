@@ -1,0 +1,27 @@
+// Purchase order header. One row per supplier order; lines live in
+// erp/purchase_order_line. Backs /maintenance/erp/purchase_order.
+
+function main() return script.get('./main') end-function
+
+resource main
+    <@bo
+        label:      'Purchase order',
+        table:      'purchase_order',
+        primaryKey: 'id',
+        attributes: <
+            id:           <@bo/attribute label: 'Id',           column: 'id',           dataType: dataType.Long,      optional: false(), locked: true()>,
+            supplier_id:  <@bo/attribute label: 'Supplier',     column: 'supplier_id',  dataType: dataType.Long,      optional: false(), foreignKey: 'erp/supplier'>,
+            order_date:   <@bo/attribute label: 'Order date',   column: 'order_date',   dataType: dataType.Date,      optional: false()>,
+            status:       <@bo/attribute label: 'Status',       column: 'status',       dataType: dataType.String,    length: 20, optional: false()>,
+            total_amount: <@bo/attribute label: 'Total',        column: 'total_amount', dataType: dataType.Decimal,   precision: 2, optional: false()>,
+            notes:        <@bo/attribute label: 'Notes',        column: 'notes',        dataType: dataType.String,    length: 1000>,
+            created_at:   <@bo/attribute label: 'Created at',   column: 'created_at',   dataType: dataType.Timestamp, optional: false(), locked: true()>
+        >,
+        attributeGroups: <
+            label:       < 'id', 'supplier_id' >,
+            list:        < 'id', 'supplier_id', 'order_date', 'status', 'total_amount' >,
+            description: < 'supplier_id', 'order_date', 'status', 'total_amount', 'notes', 'created_at' >,
+            search:      < 'status', 'notes' >
+        >
+    >
+end-resource

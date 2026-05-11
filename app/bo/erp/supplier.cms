@@ -1,0 +1,26 @@
+// Supplier master. Backs /maintenance/erp/supplier.
+
+function main() return script.get('./main') end-function
+
+resource main
+    <@bo
+        label:      'Supplier',
+        table:      'supplier',
+        primaryKey: 'id',
+        attributes: <
+            id:         <@bo/attribute label: 'Id',         column: 'id',         dataType: dataType.Long,      optional: false(), locked: true()>,
+            name:       <@bo/attribute label: 'Name',       column: 'name',       dataType: dataType.String,    length: 200, optional: false()>,
+            email:      <@bo/attribute label: 'Email',      column: 'email',      dataType: dataType.String,    length: 200>,
+            phone:      <@bo/attribute label: 'Phone',      column: 'phone',      dataType: dataType.String,    length: 40>,
+            address:    <@bo/attribute label: 'Address',    column: 'address',    dataType: dataType.String,    length: 500>,
+            is_active:  <@bo/attribute label: 'Active',     column: 'is_active',  dataType: dataType.Boolean,   optional: false()>,
+            created_at: <@bo/attribute label: 'Created at', column: 'created_at', dataType: dataType.Timestamp, optional: false(), locked: true()>
+        >,
+        attributeGroups: <
+            label:       < 'name' >,
+            list:        < 'name', 'email', 'phone', 'is_active' >,
+            description: < 'name', 'email', 'phone', 'address', 'is_active', 'created_at' >,
+            search:      < 'name', 'email' >
+        >
+    >
+end-resource

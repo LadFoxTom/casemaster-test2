@@ -6,8 +6,10 @@ the right place.
 
 ## Current state
 
-- Repo scaffolded `2026-05-11`. No app code yet — just the starter
-  page (`app/page/index.cms`) and a sample BO (`app/bo/demo/note.cms`).
+- Simple ERP skeleton in place as of `2026-05-11`. Seven BOs under
+  `app/bo/erp/`, a dashboard at `/`, custom order-detail pages at
+  `/page/sales/order` and `/page/purchases/order`. Everything else
+  uses runtime auto-CRUD at `/maintenance/erp/<bo>`.
 - Stack: `cms-vercel` runtime, Postgres, Vercel deploy.
 - Local dev: `npm run dev` (cms-vercel-dev, fast). NOT `npx vercel dev`.
 - No prism integrated yet. No bridge.
@@ -16,18 +18,28 @@ the right place.
 
 - [x] Folder layout + docs (CLAUDE.md, README.md, primer, ecosystem, references).
 - [x] Boilerplate (`api/index.ts`, `package.json`, `vercel.json`, `.env.example`).
-- [x] Starter page that proves the runtime is wired up.
-- [x] One example BO so Claude can see the declaration shape.
+- [x] ERP BOs: product, customer, supplier, sales_order(_line), purchase_order(_line).
+- [x] SQL DDL in `migrations/001_init.sql`.
+- [x] Dashboard with KPI cards + recent-orders tables.
+- [x] Sales- and purchase-order detail pages (header + lines).
 
 ## What's next
 
-Decide the first feature. Suggested first task:
+Before first run:
+1. `cp .env.example .env.local` and paste a Postgres `DATABASE_URL`
+   (no surrounding quotes — see `notes/_example.md`).
+2. Run `migrations/001_init.sql` against that database (Neon SQL
+   editor or `psql -f migrations/001_init.sql`).
+3. `npm install` then `npm run dev` → http://localhost:3000.
+4. Seed a row or two via `/maintenance/erp/product`,
+   `/maintenance/erp/customer`, etc.
 
-1. Pick what the app is for. Without that, everything else is
-   speculative.
-2. Sketch the data model (BOs) in one paragraph.
-3. Ask Claude to draft the first three pages: a list, a detail, an
-   edit form. Iterate from there.
+After that, likely candidates:
+- Custom "create sales order with lines in one form" page (auto-CRUD
+  makes you enter the header, then jump to the lines BO separately).
+- Auto-recompute `line_total` / `total_amount` on save (trigger or
+  custom save page).
+- Drop in `casemaster-prism` for visual polish.
 
 ## Decisions and gotchas
 
@@ -37,6 +49,8 @@ ones that matter today:
 | Date | Decision |
 |---|---|
 | 2026-05-11 | Initial scaffold. |
+| 2026-05-11 | Simple-ERP skeleton; see `notes/2026-05-11-erp-skeleton.md`. |
+| 2026-05-11 | Prism wired in; see `notes/2026-05-11-prism-integration.md`. |
 
 ## What's blocked
 
@@ -44,6 +58,7 @@ Nothing today.
 
 ## Open questions for the human
 
-- What is this app actually going to do?
-- Is there a real Postgres schema to point at, or do we start clean?
-- Do you want prism's polish from day one, or keep it bare-bones?
+- Should line totals / order totals be computed (trigger or custom
+  save page), or kept as plain user-entered fields?
+- Want prism polish next, or another ERP feature first
+  (e.g. one-page order entry with multiple lines)?

@@ -1,0 +1,27 @@
+// Sales order header. One row per customer order; lines live in
+// erp/sales_order_line. Backs /maintenance/erp/sales_order.
+
+function main() return script.get('./main') end-function
+
+resource main
+    <@bo
+        label:      'Sales order',
+        table:      'sales_order',
+        primaryKey: 'id',
+        attributes: <
+            id:           <@bo/attribute label: 'Id',           column: 'id',           dataType: dataType.Long,      optional: false(), locked: true()>,
+            customer_id:  <@bo/attribute label: 'Customer',     column: 'customer_id',  dataType: dataType.Long,      optional: false(), foreignKey: 'erp/customer'>,
+            order_date:   <@bo/attribute label: 'Order date',   column: 'order_date',   dataType: dataType.Date,      optional: false()>,
+            status:       <@bo/attribute label: 'Status',       column: 'status',       dataType: dataType.String,    length: 20, optional: false()>,
+            total_amount: <@bo/attribute label: 'Total',        column: 'total_amount', dataType: dataType.Decimal,   precision: 2, optional: false()>,
+            notes:        <@bo/attribute label: 'Notes',        column: 'notes',        dataType: dataType.String,    length: 1000>,
+            created_at:   <@bo/attribute label: 'Created at',   column: 'created_at',   dataType: dataType.Timestamp, optional: false(), locked: true()>
+        >,
+        attributeGroups: <
+            label:       < 'id', 'customer_id' >,
+            list:        < 'id', 'customer_id', 'order_date', 'status', 'total_amount' >,
+            description: < 'customer_id', 'order_date', 'status', 'total_amount', 'notes', 'created_at' >,
+            search:      < 'status', 'notes' >
+        >
+    >
+end-resource
