@@ -1,0 +1,29 @@
+// A minimal Business Object — one row = one note.
+// Backs the /maintenance/demo/note auto-CRUD page.
+//
+// Edit/extend the attribute list as your app's domain grows. Each
+// `<@bo/attribute>` is one column. attributeGroups define what shows
+// up on auto-rendered list/edit forms.
+
+function main() return script.get('./main') end-function
+
+resource main
+    <@bo
+        label:      'Note',
+        table:      'note',
+        primaryKey: 'id',
+        attributes: <
+            id:         <@bo/attribute label: 'Id',         column: 'id',         dataType: dataType.Long,    optional: false(), locked: true()>,
+            title:      <@bo/attribute label: 'Title',      column: 'title',      dataType: dataType.String,  length: 200, optional: false()>,
+            body:       <@bo/attribute label: 'Body',       column: 'body',       dataType: dataType.String,  length: 4000>,
+            is_pinned:  <@bo/attribute label: 'Is pinned',  column: 'is_pinned',  dataType: dataType.Boolean, optional: false()>,
+            created_at: <@bo/attribute label: 'Created at', column: 'created_at', dataType: dataType.Timestamp, optional: false(), locked: true()>
+        >,
+        attributeGroups: <
+            label:       < 'title' >,
+            list:        < 'title', 'is_pinned', 'created_at' >,
+            description: < 'title', 'body', 'is_pinned', 'created_at' >,
+            search:      < 'title', 'body' >
+        >
+    >
+end-resource

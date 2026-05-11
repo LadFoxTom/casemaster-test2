@@ -1,0 +1,44 @@
+// Landing page. Replace this with whatever the app should do.
+// Reachable at:  /                 (via vercel.json rewrite)
+//                /page/index/f/main
+//
+// Edit freely — this is your code.
+
+inherits 'base'
+
+function main()
+    set('appName',   'casemaster-vibe')
+    set('runtime',   'cms-vercel')
+    set('noteCount', bo.count('demo/note'))
+
+    page.render(page.get('./view'))
+end-function
+
+protected resource view
+    <@page/container
+        content: <@page/content
+            title: <@page/title label: 'casemaster-vibe'>,
+            intro: <@page/html resolveTemplate(`
+                <p class="lead">
+                    A vibecoded CaseMaster app. Edit
+                    <code>app/page/index.cms</code> to make this your own.
+                </p>
+                <p>Runtime: <code>{{[runtime]}}</code> &middot;
+                   Notes in database: <code>{{[noteCount]}}</code></p>
+            `)>,
+            workflow: <@page/html `
+                <h3 class="mt-4">How to vibecode this</h3>
+                <ol>
+                    <li>Open this repo in Claude Code.</li>
+                    <li>Tell Claude what you want the app to do.</li>
+                    <li>Iterate. Claude reads <code>CLAUDE.md</code> on every session.</li>
+                </ol>
+                <h3 class="mt-4">What's next</h3>
+                <ul>
+                    <li><a href="/maintenance/demo/note">Auto-CRUD for the demo Note BO</a> — proves the runtime is wired up end-to-end.</li>
+                    <li><a href="/api?diag=1">/api?diag=1</a> — runtime health JSON.</li>
+                </ul>
+            `>
+        >
+    >
+end-resource
