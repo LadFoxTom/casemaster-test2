@@ -15,7 +15,7 @@
     "deploy:preview": "vercel"
   },
   "dependencies": {
-    "cms-vercel": "github:LogisticsE/Casemaster-Vercel#fixes-for-casemaster-test2",
+    "cms-vercel": "github:LadFoxTom/Casemaster-Vercel",
     "pg": "^8.13.0"
   },
   "devDependencies": {
